@@ -1,0 +1,100 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  techStack   String[] // e.g. ["PHP", "Bootstrap"]
+  githubUrl   String?
+  liveUrl     String?
+  imageUrl    String?
+  featured    Boolean  @default(false)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model SkillCategory {
+  id     String  @id @default(cuid())
+  name   String  @unique // e.g. "Programming Languages"
+  order  Int     @default(0)
+  skills Skill[]
+}
+
+model Skill {
+  id         String        @id @default(cuid())
+  name       String
+  level      Int?          // optional 1-5 proficiency
+  category   SkillCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  categoryId String
+}
+
+model BlogPost {
+  id          String     @id @default(cuid())
+  title       String
+  slug        String     @unique
+  excerpt     String?
+  content     String     // markdown
+  coverImage  String?
+  status      PostStatus @default(DRAFT)
+  category    Category?  @relation(fields: [categoryId], references: [id])
+  categoryId  String?
+  publishedAt DateTime?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+enum PostStatus {
+  DRAFT
+  PUBLISHED
+}
+
+model Category {
+  id    String     @id @default(cuid())
+  name  String     @unique
+  posts BlogPost[]
+}
+
+model Resume {
+  id         String   @id @default(cuid())
+  fileUrl    String
+  uploadedAt DateTime @default(now())
+  active     Boolean  @default(true)
+}
+
+model Experience {
+  id          String    @id @default(cuid())
+  role        String
+  organization String
+  startDate   DateTime
+  endDate     DateTime?
+  bullets     String[]
+  order       Int       @default(0)
+}
+
+model Profile {
+  id        String  @id @default(cuid())
+  name      String
+  tagline   String
+  bio       String
+  email     String
+  location  String?
+  linkedin  String?
+  github    String?
+  updatedAt DateTime @updatedAt
+}
